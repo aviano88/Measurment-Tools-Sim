@@ -1,3 +1,11 @@
+import {
+  type ExamSession,
+  type HistoryEntry,
+  parseExamSessions,
+  parseHistory,
+  parseProgress,
+  type ToolProgress,
+} from './records';
 import { mergeValidated, oneOf, range } from './validate';
 
 export const SCHEMA_VERSION = 1;
@@ -27,6 +35,11 @@ export interface StoredData {
   schemaVersion: typeof SCHEMA_VERSION;
   trainee: Trainee | null;
   settings: Settings;
+  /** Per tool id (and 'angka-penting'). */
+  progress: Record<string, ToolProgress>;
+  history: HistoryEntry[];
+  /** Exams in progress, per tool id. */
+  examSessions: Record<string, ExamSession>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,6 +68,9 @@ export const defaultData = (): StoredData => ({
   schemaVersion: SCHEMA_VERSION,
   trainee: null,
   settings: { ...DEFAULT_SETTINGS },
+  progress: {},
+  history: [],
+  examSessions: {},
 });
 
 /**
@@ -106,6 +122,10 @@ function parseData(raw: string): StoredData | null {
     schemaVersion: SCHEMA_VERSION,
     trainee: parseTrainee(record.trainee),
     settings: mergeValidated(DEFAULT_SETTINGS, record.settings, STORAGE_KEY, SETTINGS_RULES).value,
+    // Added after v1 shipped; missing keys simply start empty.
+    progress: parseProgress(record.progress),
+    history: parseHistory(record.history),
+    examSessions: parseExamSessions(record.examSessions),
   };
 }
 

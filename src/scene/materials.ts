@@ -151,6 +151,13 @@ export function createMaterialLibrary() {
       }
       return variant;
     },
+    /** Pulse for highlights: 0..1 scales the tint of every hover variant. */
+    setHoverPulse(amount: number): void {
+      for (const variant of hoverVariants.values()) {
+        if (variant instanceof MeshStandardMaterial)
+          variant.emissiveIntensity = 0.12 + 0.3 * amount;
+      }
+    },
     setBacklight(on: boolean): void {
       library.lcdBackground.emissiveIntensity = on ? 0.6 : 0.15;
     },

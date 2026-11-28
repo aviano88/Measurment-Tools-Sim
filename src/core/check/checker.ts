@@ -121,6 +121,7 @@ export function checkMeasurement(
       messageKey: rule.messageKey,
       params: rule.params?.(answer, ctx) ?? {},
       severity: rule.severity,
+      lesson: rule.lesson,
     }))
     .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
 

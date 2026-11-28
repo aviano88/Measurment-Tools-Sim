@@ -1,26 +1,61 @@
 import type { AppConfig } from '../app/config';
+import type { ToolProgress } from '../app/records';
 import type { Trainee } from '../app/storage';
 import { TOOL_IDS } from '../core/tool-ids';
 import { t } from '../i18n/id';
 import { h } from './dom';
 
-function card(href: string, title: string, summary: string): Node {
+/** Per-card progress line (SPEC §2): what has been done for this tool so far. */
+function progressText(progress: ToolProgress | undefined): string {
+  if (!progress) return t('home.notStarted');
+  const parts: string[] = [];
+  if (progress.learnDone) parts.push(t('home.learnDone'));
+  if (progress.practiceAnswered > 0) {
+    const percent = Math.round((progress.practiceCorrect / progress.practiceAnswered) * 100);
+    parts.push(t('home.practice', { answered: progress.practiceAnswered, percent }));
+  }
+  if (progress.examsTaken > 0) {
+    parts.push(
+      t('home.exam', {
+        passed: progress.examsPassed,
+        taken: progress.examsTaken,
+        best: progress.bestExamScore,
+      }),
+    );
+  }
+  return parts.length ? parts.join(' · ') : t('home.notStarted');
+}
+
+function card(href: string, title: string, summary: string, progress?: ToolProgress): Node {
   return h('li', {}, [
     h('a', { class: 'card', href }, [
       h('h3', {}, [title]),
       h('p', {}, [summary]),
-      // ponytail: real per-card progress arrives with the first tool (Phase 3).
-      h('p', { class: 'card-status' }, [t('home.notStarted')]),
+      h('p', { class: 'card-status' }, [progressText(progress)]),
     ]),
   ]);
 }
 
-export function renderHome(app: AppConfig, trainee: Trainee): Node {
+export function renderHome(
+  app: AppConfig,
+  trainee: Trainee,
+  progress: Record<string, ToolProgress>,
+): Node {
   const cards = [
     ...TOOL_IDS.map((toolId) =>
-      card(`#/alat/${toolId}`, t(`tools.${toolId}.title`), t(`tools.${toolId}.summary`)),
+      card(
+        `#/alat/${toolId}`,
+        t(`tools.${toolId}.title`),
+        t(`tools.${toolId}.summary`),
+        progress[toolId],
+      ),
     ),
-    card('#/angka-penting', t('angkaPenting.title'), t('angkaPenting.summary')),
+    card(
+      '#/angka-penting',
+      t('angkaPenting.title'),
+      t('angkaPenting.summary'),
+      progress['angka-penting'],
+    ),
   ];
   return h('section', { class: 'page' }, [
     h('h1', { tabindex: '-1' }, [app.appTitle]),

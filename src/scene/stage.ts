@@ -70,6 +70,8 @@ export function createStage(options: StageOptions) {
   cameraRig.controls.addEventListener('change', requestRender);
 
   let mounted: Mountable | null = null;
+  /** Per-frame hooks (highlight labels, pulsing); return true to keep animating. */
+  const frameListeners = new Set<(dt: number) => boolean>();
   let blob: Mesh | null = null;
   let frameRequested = false;
   let disposed = false;
@@ -104,7 +106,8 @@ export function createStage(options: StageOptions) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
     last = now;
     const cameraMoving = cameraRig.update(dt);
-    const toolAnimating = mounted?.update(dt) ?? false;
+    let toolAnimating = mounted?.update(dt) ?? false;
+    for (const listener of frameListeners) toolAnimating = listener(dt) || toolAnimating;
     renderer.render(scene, cameraRig.camera);
     if (loupe.state.enabled) {
       loupe.state.target = mounted?.getLoupeTarget() ?? null;
@@ -196,6 +199,7 @@ export function createStage(options: StageOptions) {
 
   return {
     canvas,
+    overlay,
     scene,
     renderer,
     materials,
@@ -214,6 +218,14 @@ export function createStage(options: StageOptions) {
       requestRender();
     },
     unmount,
+    onFrame(listener: (dt: number) => boolean): () => void {
+      frameListeners.add(listener);
+      requestRender();
+      return () => {
+        frameListeners.delete(listener);
+        requestRender();
+      };
+    },
     /** Renders continuously for `seconds` and resolves with the frame rate (SPEC §6.10). */
     sampleFps(seconds: number): Promise<number> {
       return new Promise((resolve) => {

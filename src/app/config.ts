@@ -73,6 +73,10 @@ export async function loadConfig(): Promise<LoadedConfig> {
   };
 }
 
+/** public/config/tools/<id>.json, validated against the tool's shipped defaults. */
+export const loadToolConfig = <T>(toolId: string, defaults: T, rules?: Rules) =>
+  loadJson(`tools/${toolId}.json`, defaults, rules);
+
 async function loadJson<T>(file: string, defaults: T, rules?: Rules) {
   let text: string;
   try {

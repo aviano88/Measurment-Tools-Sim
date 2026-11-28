@@ -1,20 +1,23 @@
 import './styles/main.css';
 import { DEFAULT_APP_CONFIG, DEFAULT_STANDARDS, loadConfig, type LoadedConfig } from './app/config';
+import { DEFAULT_PROGRESS, MAX_HISTORY } from './app/records';
 import { parseRoute, type Route } from './app/router';
-import { loadData, saveData, SCHEMA_VERSION, type Settings, type Trainee } from './app/storage';
+import { loadData, saveData, SCHEMA_VERSION, type Settings, type StoredData } from './app/storage';
 import { createStore } from './app/store';
 import { t } from './i18n/id';
+import type { ProgressApi } from './modes/types';
+import { TOOL_DEFINITIONS } from './tools/registry';
 import { renderFirstLaunch } from './ui/first-launch';
 import { renderHome } from './ui/home';
 import { renderLayout } from './ui/layout';
 import { renderAbout, renderNotFound, renderPlaceholder, renderToolPlaceholder } from './ui/pages';
 import { renderSettings } from './ui/settings';
-import { renderToolScreen } from './ui/tool-screen';
+import { renderToolScreen, type ToolScreen } from './ui/tool-screen';
 
-interface AppState {
+type Persisted = Omit<StoredData, 'schemaVersion'>;
+
+interface AppState extends Persisted {
   route: Route;
-  trainee: Trainee | null;
-  settings: Settings;
   config: LoadedConfig | null;
   saveFailed: boolean;
 }
@@ -28,19 +31,43 @@ function getStorage(): Storage | undefined {
 }
 
 const storage = getStorage();
-const data = loadData(storage);
+const loaded = loadData(storage);
 const store = createStore<AppState>({
+  trainee: loaded.trainee,
+  settings: loaded.settings,
+  progress: loaded.progress,
+  history: loaded.history,
+  examSessions: loaded.examSessions,
   route: parseRoute(location.hash),
-  trainee: data.trainee,
-  settings: data.settings,
   config: null,
   saveFailed: false,
 });
+const PERSISTED = ['trainee', 'settings', 'progress', 'history', 'examSessions'] as const;
+
+const progressApi: ProgressApi = {
+  progress: (toolId) => ({ ...DEFAULT_PROGRESS, ...store.get().progress[toolId] }),
+  updateProgress(toolId, patch) {
+    const { progress } = store.get();
+    store.set({
+      progress: { ...progress, [toolId]: { ...progressApi.progress(toolId), ...patch } },
+    });
+  },
+  addHistory: (entry) =>
+    store.set({ history: [...store.get().history, entry].slice(-MAX_HISTORY) }),
+  examSession: (toolId) => store.get().examSessions[toolId] ?? null,
+  setExamSession(toolId, session) {
+    const sessions = { ...store.get().examSessions };
+    if (session) sessions[toolId] = session;
+    else delete sessions[toolId];
+    store.set({ examSessions: sessions });
+  },
+};
 
 /** A view with resources to release (e.g. a WebGL stage) when the page changes. */
 type View = Node | { node: Node; dispose(): void };
 
 const debug = new URLSearchParams(location.search).has('debug');
+let toolView: { toolId: string; screen: ToolScreen } | null = null;
 
 function renderContent(state: AppState): View {
   const app = state.config?.app ?? DEFAULT_APP_CONFIG;
@@ -48,9 +75,24 @@ function renderContent(state: AppState): View {
   const { route } = state;
   switch (route.name) {
     case 'home':
-      return renderHome(app, state.trainee);
-    case 'tool':
-      return renderToolPlaceholder(route.toolId, route.mode);
+      return renderHome(app, state.trainee, state.progress);
+    case 'tool': {
+      const definition = TOOL_DEFINITIONS[route.toolId];
+      if (!definition) return renderToolPlaceholder(route.toolId, route.mode);
+      const screen = renderToolScreen({
+        definition,
+        mode: route.mode,
+        settings: state.settings,
+        app,
+        standards: state.config?.standards ?? DEFAULT_STANDARDS,
+        debug,
+        progress: progressApi,
+        onDetectedQuality: (detectedQuality) =>
+          store.set({ settings: { ...store.get().settings, detectedQuality } }),
+      });
+      toolView = { toolId: route.toolId, screen };
+      return screen;
+    }
     case 'angka-penting':
       return renderPlaceholder(t('angkaPenting.title'));
     case 'pengaturan':
@@ -62,17 +104,6 @@ function renderContent(state: AppState): View {
       return renderPlaceholder(t(`pages.${route.name}`));
     case 'tentang':
       return renderAbout();
-    case 'demo':
-      return renderToolScreen({
-        title: t('demo.title'),
-        intro: t('demo.intro'),
-        load: () => import('./tools/demo').then((module) => module.factory),
-        settings: state.settings,
-        standards: (state.config ?? { standards: DEFAULT_STANDARDS }).standards,
-        debug,
-        onDetectedQuality: (detectedQuality) =>
-          store.set({ settings: { ...store.get().settings, detectedQuality } }),
-      });
     case 'not-found':
       return renderNotFound(route.path);
   }
@@ -83,9 +114,16 @@ let disposeView: (() => void) | null = null;
 function render(state: AppState): void {
   const root = document.getElementById('app');
   if (!root) return;
+  const { route } = state;
+  // Switching mode within the same tool keeps the 3D scene; only the mode controller changes.
+  if (route.name === 'tool' && toolView?.toolId === route.toolId && state.trainee) {
+    toolView.screen.setMode(route.mode);
+    return;
+  }
   const app = state.config?.app ?? DEFAULT_APP_CONFIG;
   document.title = app.appTitle;
   disposeView?.();
+  toolView = null;
   const view = renderContent(state);
   disposeView = 'dispose' in view ? view.dispose : null;
   root.replaceChildren(
@@ -107,18 +145,21 @@ function applySettings(settings: Settings): void {
 
 store.subscribe((state, prev) => {
   if (state.settings !== prev.settings) applySettings(state.settings);
-  if (state.trainee !== prev.trainee || state.settings !== prev.settings) {
+  if (PERSISTED.some((key) => state[key] !== prev[key])) {
     const saveFailed = !saveData(storage, {
       schemaVersion: SCHEMA_VERSION,
       trainee: state.trainee,
       settings: state.settings,
+      progress: state.progress,
+      history: state.history,
+      examSessions: state.examSessions,
     });
     if (saveFailed !== state.saveFailed) {
       store.set({ saveFailed }); // that nested update renders with the fresh state
       return;
     }
   }
-  // Settings changes do not re-render, so focus stays on the control being used.
+  // Settings and progress changes do not re-render, so focus and the 3D scene stay put.
   if (
     state.route !== prev.route ||
     state.trainee !== prev.trainee ||
@@ -135,7 +176,7 @@ applySettings(store.get().settings);
 render(store.get());
 void loadConfig().then((config) => store.set({ config }));
 
-// Warm the three.js + scene chunk while the trainee is still on the home screen (SPEC §3.3).
+// Warm the 3D runtime chunk while the trainee is still on the home screen (SPEC §3.3).
 const whenIdle =
   window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 2000));
-whenIdle(() => void import('./scene/stage'));
+whenIdle(() => void import('./modes/session'));

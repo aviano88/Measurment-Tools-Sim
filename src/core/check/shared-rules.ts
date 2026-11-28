@@ -29,6 +29,7 @@ export const SHARED_RULES: DiagnosisRule[] = [
   {
     id: 'sigfig-too-few',
     severity: 'error',
+    lesson: 'l4',
     messageKey: 'diagnosis.sigfigTooFew',
     when: (_, { spec, precision }) => spec.requireSigFigs && precision < 0,
     params: (_, { example }) => ({ example }),
@@ -36,6 +37,7 @@ export const SHARED_RULES: DiagnosisRule[] = [
   {
     id: 'sigfig-too-many',
     severity: 'error',
+    lesson: 'l4',
     messageKey: 'diagnosis.sigfigTooMany',
     when: (_, { spec, precision }) => spec.requireSigFigs && precision > 0,
     params: (_, { spec, example }) => ({
@@ -46,12 +48,14 @@ export const SHARED_RULES: DiagnosisRule[] = [
   {
     id: 'uncertainty-missing',
     severity: 'error',
+    lesson: 'l2',
     messageKey: 'diagnosis.uncertaintyMissing',
     when: (answer, { spec }) => spec.requireUncertainty && answer.uncertainty === undefined,
   },
   {
     id: 'uncertainty-wrong',
     severity: 'error',
+    lesson: 'l2',
     messageKey: 'diagnosis.uncertaintyWrong',
     when: (answer, { spec, uncertainty }) =>
       spec.requireUncertainty &&
@@ -66,6 +70,7 @@ export const SHARED_RULES: DiagnosisRule[] = [
   {
     id: 'uncertainty-decimals',
     severity: 'error',
+    lesson: 'l2',
     messageKey: 'diagnosis.uncertaintyDecimals',
     when: (answer, { spec }) =>
       spec.requireUncertainty &&
@@ -75,6 +80,7 @@ export const SHARED_RULES: DiagnosisRule[] = [
   {
     id: 'rounding-convention',
     severity: 'info',
+    lesson: 'l5',
     messageKey: 'diagnosis.roundingConvention',
     when: (_, { tieMatched }) => tieMatched,
   },

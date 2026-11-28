@@ -2,20 +2,20 @@
 
 Status per phase (SPEC §21). Legenda: ✅ selesai · 🔄 sedang dikerjakan · ⬜ belum.
 
-| Phase | Isi                                                                     | Status |
-| ----- | ----------------------------------------------------------------------- | ------ |
-| 0     | Setup proyek, tooling, layer rules, config, i18n, router, store, shell  | ✅     |
-| 1     | Core: Dec, parser, angka penting, ketidakpastian, engine skala, checker | ✅     |
-| 2     | Fondasi scene 3D                                                        | ✅     |
-| 3     | Jangka sorong + controller mode + panel feedback (**review**)           | ⬜     |
-| 4     | Modul Angka Penting (L1–L9 + kuis akhir)                                | ⬜     |
-| 5     | Mikrometer                                                              | ⬜     |
-| 6     | Busur & bevel protractor                                                | ⬜     |
-| 7     | Multimeter                                                              | ⬜     |
-| 8     | Tang ampere                                                             | ⬜     |
-| 9     | Pressure gauge + kalibrasi                                              | ⬜     |
-| 10    | Megger + prosedur K3                                                    | ⬜     |
-| 11    | Hasil, instruktur, kode ujian, export, offline, docs, final pass        | ⬜     |
+| Phase | Isi                                                                     | Status               |
+| ----- | ----------------------------------------------------------------------- | -------------------- |
+| 0     | Setup proyek, tooling, layer rules, config, i18n, router, store, shell  | ✅                   |
+| 1     | Core: Dec, parser, angka penting, ketidakpastian, engine skala, checker | ✅                   |
+| 2     | Fondasi scene 3D                                                        | ✅                   |
+| 3     | Jangka sorong + controller mode + panel feedback (**review**)           | ✅ (menunggu review) |
+| 4     | Modul Angka Penting (L1–L9 + kuis akhir)                                | ⬜                   |
+| 5     | Mikrometer                                                              | ⬜                   |
+| 6     | Busur & bevel protractor                                                | ⬜                   |
+| 7     | Multimeter                                                              | ⬜                   |
+| 8     | Tang ampere                                                             | ⬜                   |
+| 9     | Pressure gauge + kalibrasi                                              | ⬜                   |
+| 10    | Megger + prosedur K3                                                    | ⬜                   |
+| 11    | Hasil, instruktur, kode ujian, export, offline, docs, final pass        | ⬜                   |
 
 ## Phase 0 — checklist
 
@@ -69,12 +69,41 @@ Vektor §20.1 yang **belum** di Phase 1 karena modulnya dibuat di phase alat: li
 
 Ukuran (gzip): initial termasuk three + scene 156,2 KB / 250 KB · demo 3,2 KB / 60 KB · total 160,7 KB / 700 KB.
 
+## Phase 3 — checklist
+
+- [x] `public/config/tools/jangka-sorong.json`: varian js-010/js-005/js-002, rentang benda, pipa, baut, kesalahan nol, bantuan kontak, bobot jenis soal
+- [x] Generator soal (`core/questions/jangka-sorong.ts`): baca bacaan, ukur benda (8 kombinasi benda/pengukuran), kesalahan titik nol, ketidakpastian, pengukuran berulang; petunjuk dan pembahasan per soal
+- [x] Aturan diagnosis §9.8 (+ `js-no-contact`, `js-zero-negative`), masing-masing dengan tes jawaban salah dan jawaban benar
+- [x] Model 3D: batang, rahang luar/dalam, slider, pelat nonius per varian, batang kedalaman, roda penggerak berknurl, sekrup pengunci, marking, penanda garis untuk pembahasan
+- [x] Benda ukur prosedural: balok, poros, pipa (OD/ID), cincin, blok berlubang, baut (lebar kunci/ulir); klik untuk memasang/melepas
+- [x] Batasan kontak analitik + bantuan kontak, bunyi kontak, event `jaw:contact`/`jaw:closed`/`lock:on`, catatan prosedur `zeroChecked`
+- [x] Belajar: 11 langkah (§9.6) dengan kamera, highlight berdenyut + label, loupe, langkah otomatis lanjut; 3 soal terbimbing; pilih benda bebas
+- [x] Latihan: soal acak ber-seed, Petunjuk 1/2, Tunjukkan jawaban, feedback (kriteria ✓/✗, diagnosis, link pelajaran, pembahasan yang bisa ditunjukkan di 3D), statistik sesi
+- [x] Ujian: 10 soal / 20 menit (app.json), tanpa petunjuk, simpan per jawaban, lanjut setelah keluar (waktu tetap berjalan), skor, lulus/tidak, pembahasan per soal, riwayat
+- [x] Input jawaban: koma/titik, satuan dropdown, ± jika diminta, pratinjau "Terbaca: …", pertanyaan untuk `1.500`, Enter untuk kirim
+- [x] Progres per kartu di beranda; riwayat dan sesi ujian tersimpan (`app/records.ts`)
+- [x] Ganti mode tidak memuat ulang 3D; runtime 3D + mode dimuat lazy (`modes/session.ts`); demo `#/demo` dihapus
+
+§9.9: posisi garis semua varian = fungsi `core/scales` (uji 1000 posisi); batasan kontak (uji 1000 target acak); kunci dan kesalahan nol berfungsi di 3D; ketiga mode berjalan; setiap aturan diagnosis punya tes.
+
+Ukuran (gzip): initial (shell + three + scene + mode) 177,3 KB / 250 KB · jangka-sorong 12,0 KB / 60 KB · total 191,1 KB / 700 KB.
+
+Diuji di Chrome (lebar 902 px): seluruh 11 langkah Belajar, soal terbimbing, Latihan (petunjuk, input ambigu), Ujian (mulai, keluar-masuk lalu lanjut, lewati, hasil, riwayat), ganti varian, uji memori 20× (geometri 20 → 20, tekstur 7 → 7), keluar-masuk 10× tanpa kebocoran.
+
 ## Catatan
 
-- Halaman `#/demo` hanya untuk uji fondasi 3D; tidak ditautkan dari menu. Bisa dihapus setelah Phase 3.
 - Pengaturan kualitas, suara, kurangi animasi, dan kaca pembesar dipakai saat layar 3D dibuka.
 
 ## Known issues / belum dikerjakan
+
+- **Perlu keputusan:** Δx bacaan tunggal analog ditulis apa adanya (½ × 0,05 = 0,025 mm, tidak dibulatkan ke 1 AP), sesuai contoh parser §20.1 `(23,450 ± 0,025) mm`; §7.8 menyebut Δx dibulatkan ke 1 AP.
+- **Perlu keputusan:** kriteria prosedur (cek titik nol di ujian) membuat jawaban salah tetapi tidak mengurangi skor.
+- **Perlu dicek instruktur:** tebal dinding pipa (Sch 40/STD) di `jangka-sorong.json` adalah nilai tambahan, belum ada di SPEC.
+- Skala inci (opsional, default mati) belum digambar; `inchScale` di config diabaikan dulu.
+- Soal pengukuran berulang menampilkan 5 hasil sebagai teks, belum diukur 5× di 3D.
+- Batang kedalaman tidak terlihat di dalam lubang; kontak ditandai bunyi dan bacaan.
+- Tata letak tablet masih ditumpuk (kanvas, soal, langkah); laci/bottom sheet §18.1 belum dibuat.
+- Kode ujian, kode verifikasi, dan halaman Hasil Saya: Phase 11.
 
 - Bunyi (WebAudio) dan sentuhan di tablet Android sungguhan belum diuji oleh Claude — perlu dicek manual.
 - Deteksi kualitas otomatis mengukur fps 2 detik; jika tab tidak terlihat, hasilnya diabaikan dan diulang di kunjungan berikutnya.
@@ -83,7 +112,6 @@ Ukuran (gzip): initial termasuk three + scene 156,2 KB / 250 KB · demo 3,2 KB /
 - Pengecekan jawaban pilihan (`choice`) dan soal prosedur penuh belum ada — dibuat saat soal jenis itu pertama dipakai.
 
 - Override config dari instruktur (SPEC §5.4) belum digabung — Phase 11.
-- Progres per kartu di beranda masih "Belum dimulai" — diisi saat alat pertama selesai (Phase 3).
 - Item array di config belum divalidasi per elemen — ditambah saat phase yang membacanya.
 - Pengaturan "tampilan satuan" (SPEC §2) belum jelas maksudnya — menunggu jawaban pemilik proyek.
 - Belum ada cara mengganti peserta di perangkat yang sama — menunggu jawaban pemilik proyek.

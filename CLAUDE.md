@@ -28,16 +28,18 @@ Never silently drop or reinterpret a requirement; propose and ask.
 
 ```
 src/main.ts      boot: storage → store → hash router → render; loads config
-src/app/         router (pure parseRoute), store, config loader, validate, storage
+src/app/         router, store, events, config loader, validate, storage + records
 src/core/        PURE logic (decimal, sigfig, scales, check, rng, questions, …)
 src/scene/       three.js infrastructure; stage.ts composes it and runs the on-demand loop
-src/tools/       types.ts = tool contract (SPEC §5.1); <id>/index.ts exports `factory`,
-                 lazy-loaded; tools/demo backs the hidden #/demo route
-src/modes/       learn / practice / exam controllers
+src/tools/       types.ts = contract (ToolModule: factory, config, strings, rules, generator,
+                 learn script); registry.ts lists tools; <id>/index.ts exports `toolModule`
+src/modes/       session.ts = lazy 3D runtime of a tool screen; learn / practice / exam
+                 controllers, answer input, feedback, highlights
 src/learn/       Angka Penting module (lazy chunk)
-src/ui/          DOM screens; build elements with ui/dom.ts `h()` (text only, no innerHTML);
-                 tool-screen.ts loads scene + tool lazily and disposes them on route change
-src/i18n/id.ts   ALL user-facing strings; use `t('key', params)`
+src/ui/          DOM screens; build elements with ui/dom.ts `h()`/`fill()` (text only);
+                 tool-screen.ts is the shell that lazy-loads modes/session.ts
+src/i18n/        id.ts shared strings (`t`, `tk` for runtime keys); id/<tool>.ts per tool,
+                 registered with registerStrings() when the tool loads
 public/config/   app.json, standards.json, tools/<id>.json (editable without rebuild)
 scripts/size.mjs bundle budget check
 ```

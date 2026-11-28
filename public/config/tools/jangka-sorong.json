@@ -1,0 +1,42 @@
+{
+  "defaultVariant": "js-005",
+  "variants": [
+    { "id": "js-010", "d": 1, "n": 10, "k": 1, "labelEvery": 5, "labelStep": 5 },
+    { "id": "js-005", "d": 1, "n": 20, "k": 2, "labelEvery": 2, "labelStep": 1 },
+    { "id": "js-002", "d": 1, "n": 50, "k": 1, "labelEvery": 5, "labelStep": 1 }
+  ],
+  "rangeMm": 150,
+  "inchScale": false,
+  "continuousValues": false,
+  "zeroError": { "enabled": true, "max": 0.1 },
+  "contactAssistMm": 0.3,
+  "objects": {
+    "blok": { "min": 5, "max": 140 },
+    "poros": { "min": 5, "max": 60 },
+    "cincin": { "min": 10, "max": 80 },
+    "blokLubang": { "min": 2, "max": 100 }
+  },
+  "pipes": {
+    "source": "ASME B36.10 nominal OD (SPEC §9.5); wall = Sch 40/STD (added, please verify)",
+    "deviationMm": 0.3,
+    "sizes": [
+      { "nps": "1/2\"", "od": 21.3, "wall": 2.77 },
+      { "nps": "3/4\"", "od": 26.7, "wall": 2.87 },
+      { "nps": "1\"", "od": 33.4, "wall": 3.38 },
+      { "nps": "1 1/2\"", "od": 48.3, "wall": 3.68 },
+      { "nps": "2\"", "od": 60.3, "wall": 3.91 },
+      { "nps": "3\"", "od": 88.9, "wall": 5.49 },
+      { "nps": "4\"", "od": 114.3, "wall": 6.02 }
+    ]
+  },
+  "bolts": {
+    "source": "Across flats per SPEC §9.5 (ISO 4032 series); thread = nominal major diameter",
+    "deviationMm": 0.3,
+    "sizes": [
+      { "size": "M10", "flats": 16, "thread": 10 },
+      { "size": "M12", "flats": 18, "thread": 12 },
+      { "size": "M16", "flats": 24, "thread": 16 }
+    ]
+  },
+  "questionWeights": { "read": 3, "measure": 4, "zeroError": 1, "uncertainty": 1, "repeated": 1 }
+}

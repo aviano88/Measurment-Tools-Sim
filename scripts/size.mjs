@@ -24,11 +24,12 @@ export function evaluate(manifest, gzipBytes) {
   };
   const sum = (files) => [...files].reduce((total, file) => total + (gzipBytes[file] ?? 0), 0);
 
-  // Initial load = HTML + entry + its static imports + the lazily loaded three.js/scene chunk,
-  // which every tool needs (SPEC §3.3, docs/DECISIONS.md).
+  // Initial load = HTML + entry + its static imports + the lazily loaded 3D runtime (three.js,
+  // scene, modes), which every tool needs (SPEC §3.3, docs/DECISIONS.md).
   const initial = new Set(['index.html']);
   for (const chunk of Object.values(manifest)) {
-    if (chunk.isEntry || (chunk.isDynamicEntry && chunk.src?.startsWith('src/scene/'))) {
+    const runtime = chunk.src?.startsWith('src/scene/') || chunk.src?.startsWith('src/modes/');
+    if (chunk.isEntry || (chunk.isDynamicEntry && runtime)) {
       closure(chunk, initial);
     }
   }

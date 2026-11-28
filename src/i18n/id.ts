@@ -57,6 +57,9 @@ export const id = {
     group: 'Kelas/angkatan: {value}',
     toolsHeading: 'Pilih alat ukur',
     notStarted: 'Belum dimulai',
+    learnDone: 'Belajar ✓',
+    practice: 'Latihan: {answered} soal, {percent}% benar',
+    exam: 'Ujian: lulus {passed} dari {taken}, skor terbaik {best}',
   },
   firstLaunch: {
     heading: 'Selamat datang',
@@ -107,7 +110,6 @@ export const id = {
     loupe: 'Kaca pembesar (L)',
     magnification: 'Perbesaran {value}×',
     reset: 'Reset',
-    preset: { front: 'Tampak depan', scale: 'Lihat dekat skala' },
     partsHeading: 'Bagian aktif',
     partsHint:
       'Pilih bagian, lalu geser dengan tombol − / +, tombol panah (Shift = kasar, Ctrl = sangat kasar), atau roda mouse.',
@@ -116,16 +118,93 @@ export const id = {
     memoryTest: 'Uji memori: pasang ulang alat 20×',
     memoryResult: 'Geometri {g0} → {g1}, tekstur {t0} → {t1} (selisih ≤ 2 = lulus).',
   },
-  demo: {
-    title: 'Demo fondasi 3D',
+
+  tool: {
+    variant: 'Varian alat',
+  },
+  learn: {
+    step: 'Langkah {n} dari {total}',
+    back: 'Kembali',
+    next: 'Lanjut',
+    repeat: 'Ulangi langkah',
+    waiting: 'Lakukan langkah ini pada model 3D; langkah berikutnya muncul otomatis.',
+    done: '✓ Langkah selesai.',
+    pickObject: 'Pilih benda (eksplorasi bebas)',
+    pickNone: '— pilih —',
+    rightHint: 'Ikuti langkah di panel kiri. Model 3D bisa diputar dengan menyeret area kosong.',
+    guidedHeading: 'Latihan terbimbing',
+    guidedIntro: 'Sekarang kerjakan {count} soal dengan petunjuk di panel kanan.',
+    guidedProgress: 'Soal terbimbing {n} dari {count}',
+    finished: '✓ Belajar selesai. Lanjutkan ke Latihan untuk soal acak.',
+    toPractice: 'Ke Latihan',
+  },
+  practice: {
+    heading: 'Soal latihan',
+    check: 'Periksa',
+    hint1: 'Petunjuk 1',
+    hint2: 'Petunjuk 2',
+    reveal: 'Tunjukkan jawaban',
+    revealed: 'Jawaban ditampilkan; soal ini tidak dihitung sebagai jawaban Anda.',
+    newQuestion: 'Soal baru',
+    next: 'Soal berikutnya',
+    stats: 'Dijawab: {answered} · Benar: {percent}% · Beruntun: {streak}',
+  },
+  answer: {
+    label: 'Jawaban',
+    unit: 'Satuan',
+    unitNone: '– satuan –',
+    uncertainty: 'Ketidakpastian (± Δx)',
+    preview: 'Terbaca: {value} — {sigFigs} angka penting.',
+    ambiguous: 'Maksud Anda {decimal} atau {thousands}?',
+    error: {
+      empty: 'Tulis jawaban dulu.',
+      'invalid-number': 'Angka tidak dapat dibaca. Contoh penulisan: 23,45',
+      'unknown-unit': 'Satuan "{unit}" tidak dikenal.',
+      'unit-mismatch': 'Satuan nilai dan ketidakpastian harus sama.',
+      'ambiguous-dot': 'Titik di angka ini bisa berarti koma desimal atau pemisah ribuan.',
+    },
+    warning: {
+      'trailing-zeros-ambiguous':
+        'Nol di belakang bilangan bulat tidak dihitung sebagai angka penting; gunakan notasi ilmiah, misalnya 3,50 × 10³.',
+    },
+  },
+  feedback: {
+    correct: '✓ Benar',
+    incorrect: '✗ Belum tepat',
+    diagnoses: 'Mengapa?',
+    explanation: 'Pembahasan',
+    why: 'Kenapa jawaban saya salah?',
+    showIn3d: 'Tunjukkan di model 3D',
+    safety: '⚠ Pelanggaran K3: {message}',
+  },
+  exam: {
+    heading: 'Ujian',
     intro:
-      'Halaman uji Phase 2: skala nonius, slider, LCD, kenop berdetent, dan pengunci. Bukan bagian materi pelatihan.',
-    slider: 'Rahang geser (slider)',
-    lock: 'Sekrup pengunci',
-    knob: 'Kenop putar (lampu latar LCD)',
+      'Ujian {count} soal, waktu {minutes} menit. Tanpa petunjuk; jawaban dan pembahasan ditampilkan setelah selesai.',
+    introNoLimit:
+      'Ujian {count} soal tanpa batas waktu. Tanpa petunjuk; jawaban dan pembahasan ditampilkan setelah selesai.',
+    start: 'Mulai ujian',
+    leftHint: 'Selama ujian tidak ada petunjuk. Gunakan model 3D untuk mengukur.',
+    resumed: 'Ujian dilanjutkan. Waktu tetap berjalan sejak ujian dimulai.',
+    progress: 'Soal {n} dari {count}',
+    time: 'Sisa waktu {clock}',
+    save: 'Simpan & lanjut',
+    skip: 'Lewati',
+    timeUp: 'Waktu habis; soal yang belum dijawab bernilai 0.',
+    resultHeading: 'Hasil ujian',
+    score: 'Skor {score}',
+    passed: '✓ Lulus (batas {passing})',
+    failed: '✗ Belum lulus (batas {passing})',
+    duration: 'Durasi {clock}',
+    review: 'Pembahasan per soal',
+    yourAnswer: 'Jawaban Anda',
+    correctAnswer: 'Jawaban benar',
+    points: 'nilai {score}',
+    skipped: '(dilewati)',
+    notReached: '(belum dijawab)',
+    again: 'Ujian baru',
   },
   pages: {
-    demo: 'Demo fondasi 3D',
     hasil: 'Hasil Saya',
     instruktur: 'Mode Instruktur',
     tentang: 'Tentang',
@@ -188,10 +267,22 @@ type Leaves<T, Prefix extends string = ''> = {
 
 export type MessageKey = Leaves<typeof id>;
 
+/** For keys built at runtime (tool modules, config); unknown keys still render as the key. */
+export const tk = (key: string, params?: Record<string, string | number>) =>
+  t(key as MessageKey, params);
+
+/** Strings of lazily loaded modules (tools, Angka Penting), keyed by namespace, e.g. 'js'. */
+const modules: Record<string, unknown> = {};
+
+export function registerStrings(namespace: string, strings: Record<string, unknown>): void {
+  modules[namespace] = strings;
+}
+
 /** Looks up a string and fills `{param}` placeholders. Unknown keys return the key itself. */
 export function t(key: MessageKey, params: Record<string, string | number> = {}): string {
-  let node: unknown = id;
-  for (const part of key.split('.')) {
+  const parts = key.split('.');
+  let node: unknown = parts[0] !== undefined && parts[0] in modules ? modules : id;
+  for (const part of parts) {
     node =
       typeof node === 'object' && node !== null
         ? (node as Record<string, unknown>)[part]

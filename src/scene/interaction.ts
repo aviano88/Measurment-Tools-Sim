@@ -162,6 +162,8 @@ export function createInteraction(options: InteractionOptions) {
   let selected: Part | null = null;
   let drag: { part: Part; pointerId: number; x: number; y: number; moved: boolean } | null = null;
   const tinted = new Map<Mesh, Material | Material[]>();
+  /** Objects tinted for Learn-mode highlights and explanations. */
+  let highlighted: Object3D[] = [];
 
   const partAt = (event: PointerEvent | WheelEvent): { part: Part; point: Vector3 } | null => {
     const rect = canvas.getBoundingClientRect();
@@ -184,14 +186,14 @@ export function createInteraction(options: InteractionOptions) {
   function retint(): void {
     for (const [mesh, material] of tinted) mesh.material = material;
     tinted.clear();
-    for (const part of new Set([hovered, selected])) {
-      part?.targets.forEach((target) =>
-        target.traverse((object) => {
-          if (!(object instanceof Mesh) || Array.isArray(object.material)) return;
-          tinted.set(object, object.material);
-          object.material = materials.hoverVariant(object.material);
-        }),
-      );
+    const targets = [...new Set([hovered, selected])].flatMap((part) => part?.targets ?? []);
+    for (const target of [...targets, ...highlighted]) {
+      target.traverse((object) => {
+        if (!(object instanceof Mesh) || Array.isArray(object.material) || tinted.has(object))
+          return;
+        tinted.set(object, object.material);
+        object.material = materials.hoverVariant(object.material);
+      });
     }
     options.onChange();
   }
@@ -302,6 +304,18 @@ export function createInteraction(options: InteractionOptions) {
       part.targets.forEach((target) => (target.userData.partId = part.id));
       parts.push(part);
     },
+    setHighlight(objects: Object3D[]): void {
+      highlighted = objects;
+      retint();
+    },
+    unregister(id: string): void {
+      const index = parts.findIndex((p) => p.id === id);
+      if (index < 0) return;
+      if (hovered === parts[index]) hovered = null;
+      if (selected === parts[index]) selected = null;
+      parts.splice(index, 1);
+      retint();
+    },
     select(id: string | null): void {
       select(parts.find((p) => p.id === id) ?? null);
     },
@@ -313,6 +327,7 @@ export function createInteraction(options: InteractionOptions) {
     /** Remove every part (tool switch). */
     clear(): void {
       hovered = selected = null;
+      highlighted = [];
       retint();
       parts.length = 0;
     },

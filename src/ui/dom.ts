@@ -19,3 +19,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   }
   return element;
 }
+
+/** replaceChildren that skips null/false children, like h(). */
+export function fill(parent: Element, children: Child[]): void {
+  parent.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
+}

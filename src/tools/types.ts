@@ -1,8 +1,9 @@
 import type { Object3D, Scene } from 'three';
-import type { StandardsConfig } from '../app/config';
+import type { AppConfig, StandardsConfig } from '../app/config';
 import type { EventBus } from '../app/events';
+import type { Criterion, DiagnosisRule } from '../core/check/types';
 import type { Dec } from '../core/decimal/dec';
-import type { Scenario } from '../core/questions/types';
+import type { Question, Scenario } from '../core/questions/types';
 import type { Rng } from '../core/rng/rng';
 import type { ToolId } from '../core/tool-ids';
 import type { CameraPreset, CameraRig } from '../scene/camera-rig';
@@ -21,8 +22,55 @@ export type ToolEvents = Record<string, Record<string, unknown> | undefined>;
 export interface ToolDefinition {
   id: ToolId;
   titleKey: string;
-  /** Dynamic import → separate chunk. */
-  load(): Promise<ToolFactory>;
+  /** Dynamic import → separate chunk (returns the whole module, docs/DECISIONS.md). */
+  load(): Promise<ToolModule>;
+}
+
+/** What question generation needs besides the seed. */
+export interface QuestionContext {
+  /** Validated public/config/tools/<id>.json. */
+  config: Record<string, unknown>;
+  app: AppConfig;
+  variantId: string;
+  contactAssist: boolean;
+}
+
+/** A Learn-mode step (SPEC §8.1); text lives in the tool's i18n namespace. */
+export interface LearnStep {
+  id: string;
+  textKey: string;
+  params?(observation: Observation): Record<string, string>;
+  cameraPreset?: string;
+  highlight?: string[];
+  loupe?: boolean;
+  /** Applied with ToolInstance.setScenario when the step starts. */
+  scenario?: Scenario;
+  /** Advance automatically on an event or when the observation satisfies a check. */
+  waitFor?: { event: string } | { check(observation: Observation): boolean };
+  allowSkip: boolean;
+}
+
+/** Everything a tool registers (SPEC §23: rules, generators and Learn script in index.ts). */
+export interface ToolModule {
+  factory: ToolFactory;
+  /** Shipped config, also the fallback when public/config/tools/<id>.json is invalid. */
+  defaultConfig: Record<string, unknown>;
+  strings: { namespace: string; values: Record<string, unknown> };
+  rules: DiagnosisRule[];
+  learnScript: LearnStep[];
+  generateQuestion(seed: number, context: QuestionContext): Question;
+  /** Live data merged into diagnosisContext before checking (e.g. jaw contact). */
+  observe?(question: Question, observation: Observation): Record<string, unknown>;
+  /** Procedure criterion graded from the procedure log, when the tool grades one. */
+  procedure?(question: Question, observation: Observation, exam: boolean): Criterion | undefined;
+  /** Objects for free exploration in Belajar. */
+  freeObjects?: {
+    id: string;
+    labelKey: string;
+    scenario(seed: number, context: QuestionContext): Scenario;
+  }[];
+  /** Units offered in the answer dropdown. */
+  units: string[];
 }
 
 export interface ToolFactory {

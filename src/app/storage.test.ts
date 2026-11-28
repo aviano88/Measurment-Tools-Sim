@@ -60,3 +60,57 @@ describe('storage', () => {
     expect(saveData(full, defaultData())).toBe(false);
   });
 });
+
+describe('progress, history and exam sessions', () => {
+  it('round-trips and repairs damaged entries', () => {
+    const record = {
+      seed: 5,
+      prompt: 'p',
+      answer: '23,45 mm',
+      expected: '23,45 mm',
+      score: 100,
+      correct: true,
+      skipped: false,
+      diagnoses: ['ok', 7],
+    };
+    const raw = JSON.stringify({
+      schemaVersion: 1,
+      trainee,
+      settings: DEFAULT_SETTINGS,
+      progress: { 'jangka-sorong': { practiceAnswered: 'x', learnDone: true } },
+      history: [
+        {
+          id: 'h1',
+          toolId: 'jangka-sorong',
+          mode: 'ujian',
+          score: 80,
+          questions: [record, 'junk'],
+        },
+        { toolId: 'jangka-sorong' },
+        'junk',
+      ],
+      examSessions: {
+        'jangka-sorong': { toolId: 'jangka-sorong', seed: 9, questionCount: 10, records: [record] },
+        broken: { questionCount: 0 },
+      },
+    });
+    const data = loadData(memoryStorage({ [STORAGE_KEY]: raw }));
+
+    expect(data.progress['jangka-sorong']).toMatchObject({ learnDone: true, practiceAnswered: 0 });
+    expect(data.history).toHaveLength(1);
+    expect(data.history[0]).toMatchObject({ id: 'h1', mode: 'ujian', score: 80 });
+    expect(data.history[0]!.questions).toHaveLength(1);
+    expect(data.history[0]!.questions[0]!.diagnoses).toEqual(['ok']);
+    expect(Object.keys(data.examSessions)).toEqual(['jangka-sorong']);
+    expect(data.examSessions['jangka-sorong']!.records).toHaveLength(1);
+  });
+
+  it('data saved before progress existed still loads', () => {
+    const raw = JSON.stringify({ schemaVersion: 1, trainee, settings: DEFAULT_SETTINGS });
+    expect(loadData(memoryStorage({ [STORAGE_KEY]: raw }))).toMatchObject({
+      progress: {},
+      history: [],
+      examSessions: {},
+    });
+  });
+});

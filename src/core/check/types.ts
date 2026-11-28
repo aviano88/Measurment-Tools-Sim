@@ -48,6 +48,8 @@ export interface Diagnosis {
   messageKey: string;
   params: Record<string, string>;
   severity: Severity;
+  /** Angka Penting lesson for "Kenapa jawaban saya salah?" (e.g. 'l4'). */
+  lesson?: string;
 }
 
 export interface ExplanationStep {
@@ -101,6 +103,7 @@ export interface DiagnosisRule {
   id: string;
   severity: Severity;
   messageKey: string;
+  lesson?: string;
   when(answer: ParsedMeasurement, ctx: RuleContext): boolean;
   params?(answer: ParsedMeasurement, ctx: RuleContext): Record<string, string>;
 }
