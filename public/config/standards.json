@@ -1,0 +1,42 @@
+{
+  "ieee43": {
+    "source": "IEEE Std 43-2013",
+    "testVoltage": [
+      { "maxRatedV": 999, "testV": [500] },
+      { "minRatedV": 1000, "maxRatedV": 2500, "testV": [500, 1000] },
+      { "minRatedV": 2501, "maxRatedV": 5000, "testV": [1000, 2500] },
+      { "minRatedV": 5001, "maxRatedV": 12000, "testV": [2500, 5000] },
+      { "minRatedV": 12001, "testV": [5000, 10000] }
+    ],
+    "minIR1min_MOhm": {
+      "pre1970_field_other": "kV+1",
+      "formWound_post1970": 100,
+      "randomWound_or_below1kV": 5
+    },
+    "minPI": { "A": 1.5, "B": 2.0, "F": 2.0, "H": 2.0 },
+    "piNotMeaningfulAbove_MOhm": 5000,
+    "tempCorrection": { "baseC": 40, "halvingIntervalC": 10 },
+    "groundingFactorTimesTestDuration": 4
+  },
+  "dar": {
+    "source": "Manufacturer guideline (not IEEE 43)",
+    "poorBelow": 1.25,
+    "excellentAbove": 1.6
+  },
+  "iec60364_6": {
+    "source": "IEC 60364-6 (adopted by PUIL 2011)",
+    "table": [
+      { "circuit": "SELV/PELV", "testV": 250, "minMOhm": 0.5 },
+      { "circuit": "<=500V", "testV": 500, "minMOhm": 1.0 },
+      { "circuit": ">500V", "testV": 1000, "minMOhm": 1.0 }
+    ]
+  },
+  "en837": {
+    "source": "EN 837-1 / EN 837-2",
+    "classes": [0.1, 0.25, 0.6, 1.0, 1.6, 2.5, 4.0],
+    "maxSteadyFractionOfFS": 0.75,
+    "maxPulsatingFractionOfFS": 0.6667,
+    "minNopFractionOfFS": 0.25
+  },
+  "motorCurrentImbalance": { "source": "General guideline", "investigateAbovePercent": 10 }
+}

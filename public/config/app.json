@@ -1,0 +1,24 @@
+{
+  "appTitle": "Simulator Alat Ukur 3D",
+  "institutionName": "",
+  "logoUrl": "",
+  "instructorPin": "1234",
+  "verificationSalt": "ganti-dengan-teks-acak",
+  "roundingMode": "half-even",
+  "acceptBothRoundings": true,
+  "trailingZerosInInteger": "not-significant",
+  "uncertainty": { "analogRule": "half-lc", "digitalRule": "one-digit", "deltaSigFigs": 1 },
+  "allowEquivalentUnits": true,
+  "scoring": {
+    "weights": { "value": 60, "sigFigs": 20, "unit": 10, "uncertainty": 10 },
+    "passingScore": 70
+  },
+  "exam": {
+    "defaultQuestions": 10,
+    "defaultTimeLimitMin": 20,
+    "contactAssist": true,
+    "loupeAllowed": true
+  },
+  "practice": { "contactAssist": true },
+  "cableColors": "iec-puil2011"
+}

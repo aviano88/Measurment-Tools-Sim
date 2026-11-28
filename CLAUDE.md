@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+3D measurement-tools training simulator (Bahasa Indonesia UI), static Vite + TypeScript + three.js,
+deployed on Vercel. **The full specification is `docs/SPEC.md` — it is the source of truth.**
+Read §0 there before working. Track status in `PROGRESS.md`; log decisions in `docs/DECISIONS.md`.
+
+## Commands
+
+| Command             | What it does                                            |
+| ------------------- | ------------------------------------------------------- |
+| `npm run dev`       | Vite dev server                                         |
+| `npm run typecheck` | `tsc --noEmit` (strict, `noUncheckedIndexedAccess`)     |
+| `npm run lint`      | ESLint (incl. layer rules) + `prettier --check`         |
+| `npm run format`    | Prettier write                                          |
+| `npm test`          | Vitest unit tests (`src/**/*.test.ts`, `scripts/*.mjs`) |
+| `npm run build`     | Production build to `dist/` (+ Vite manifest)           |
+| `npm run size`      | gzip size per file; fails if a SPEC §3.3 budget is hit  |
+
+Node 22 (`.nvmrc`; Vitest 5 needs ≥ 22.12).
+
+## Phase workflow (SPEC §0)
+
+One phase at a time. At the end of each phase: typecheck, lint, test, build, size → update
+`PROGRESS.md` → commit `phase-N: <what>` → stop and tell the user what to check in the browser.
+Never silently drop or reinterpret a requirement; propose and ask.
+
+## Architecture map
+
+```
+src/main.ts      boot: storage → store → hash router → render; loads config
+src/app/         router (pure parseRoute), store, config loader, validate, storage
+src/core/        PURE logic (decimal, sigfig, scales, check, rng, questions, …)
+src/scene/       three.js infrastructure (Phase 2)
+src/tools/<id>/  one folder per tool, lazy-loaded via its index.ts (Phase 3+)
+src/modes/       learn / practice / exam controllers
+src/learn/       Angka Penting module (lazy chunk)
+src/ui/          DOM screens; build elements with ui/dom.ts `h()` (text only, no innerHTML)
+src/i18n/id.ts   ALL user-facing strings; use `t('key', params)`
+public/config/   app.json, standards.json, tools/<id>.json (editable without rebuild)
+scripts/size.mjs bundle budget check
+```
+
+## Layer rules (enforced by ESLint `no-restricted-imports`)
+
+- `core/` imports nothing from `app/ scene/ tools/ modes/ learn/ ui/ i18n/`, no `three`, no DOM
+  globals. It returns i18n _keys_, never strings.
+- `scene/` must not import `tools/ modes/ learn/ ui/`.
+- `tools/` imports `core/` and `scene/`; another tool only through its `index.ts`.
+- `ui/ modes/ learn/` may import anything except a tool's internals (use its `index.ts`).
+
+## Conventions
+
+- TypeScript strict, no `any` (use `unknown` + narrowing), named exports, files ≤ ~400 lines.
+- Identifiers and comments in English; user text only via `src/i18n/`.
+- Measurement math uses the `Dec` type (BigInt); never compare readings as floats.
+- 1 world unit = 1 mm. UI numbers use a decimal comma; 3D LCDs use a point.
+- Engineering values live in config JSON with a `source` field; flag doubts, never edit silently.
+- No real brand names or trade dress anywhere.
+- Config is validated key by key against the shipped JSON (`app/validate.ts`); bad keys fall back
+  to defaults and are shown to the user.
+- localStorage goes through `app/storage.ts` (versioned, try/catch, backup on unknown data).
+- Tests sit next to the code (`foo.ts` + `foo.test.ts`). Every diagnosis rule gets a test.
+- No per-frame allocations in hot paths; render on demand.
+- Runtime dependency: only `three`. Ask before adding any dependency.

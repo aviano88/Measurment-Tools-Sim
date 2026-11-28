@@ -1,0 +1,138 @@
+// All user-facing strings (SPEC §5.5). Per-tool and Angka Penting strings will live in
+// i18n/id/<module>.ts and load with their lazy chunk (docs/DECISIONS.md).
+export const id = {
+  app: {
+    skipToContent: 'Lewati ke konten',
+  },
+  nav: {
+    label: 'Navigasi utama',
+    home: 'Beranda',
+    results: 'Hasil Saya',
+    settings: 'Pengaturan',
+    about: 'Tentang',
+  },
+  tools: {
+    'jangka-sorong': {
+      title: 'Jangka Sorong',
+      summary: 'Mengukur dimensi luar, dalam, dan kedalaman dengan skala nonius.',
+    },
+    mikrometer: {
+      title: 'Mikrometer Sekrup',
+      summary: 'Mengukur ketebalan dan diameter kecil sampai 0,01 mm.',
+    },
+    busur: {
+      title: 'Busur Derajat & Bevel Protractor',
+      summary: 'Mengukur sudut dengan busur derajat dan bevel protractor bernonius.',
+    },
+    multimeter: {
+      title: 'Multimeter Digital',
+      summary: 'Mengukur tegangan, arus, resistansi, kontinuitas, dan dioda.',
+    },
+    'tang-ampere': {
+      title: 'Tang Ampere',
+      summary: 'Mengukur arus tanpa memutus rangkaian, termasuk arus asut (inrush).',
+    },
+    'pressure-gauge': {
+      title: 'Pressure Gauge',
+      summary: 'Membaca pressure gauge Bourdon dan melakukan kalibrasi dengan metode pembanding.',
+    },
+    megger: {
+      title: 'Insulation Tester',
+      summary: 'Menguji tahanan isolasi motor dan kabel ("megger") dengan prosedur K3 lengkap.',
+    },
+  },
+  angkaPenting: {
+    title: 'Angka Penting & Ketelitian',
+    summary: 'NST, ketidakpastian, aturan angka penting, pembulatan, dan jenis kesalahan.',
+  },
+  modes: {
+    label: 'Mode',
+    belajar: 'Belajar',
+    latihan: 'Latihan',
+    ujian: 'Ujian',
+  },
+  home: {
+    trainee: 'Peserta: {name}',
+    participantNo: 'No. peserta: {value}',
+    group: 'Kelas/angkatan: {value}',
+    toolsHeading: 'Pilih alat ukur',
+    notStarted: 'Belum dimulai',
+  },
+  firstLaunch: {
+    heading: 'Selamat datang',
+    intro: 'Isi data peserta sebelum mulai berlatih.',
+    name: 'Nama peserta',
+    nameRequired: 'Nama peserta wajib diisi.',
+    participantNo: 'Nomor peserta (opsional)',
+    group: 'Kelas/angkatan (opsional)',
+    notice: 'Data hanya disimpan di perangkat ini.',
+    submit: 'Mulai',
+  },
+  settings: {
+    heading: 'Pengaturan',
+    quality: 'Kualitas grafis',
+    qualityHint: 'Otomatis: kualitas dipilih saat alat pertama kali dibuka.',
+    quality_auto: 'Otomatis',
+    quality_low: 'Rendah',
+    quality_medium: 'Sedang',
+    quality_high: 'Tinggi',
+    sound: 'Suara',
+    soundOn: 'Aktifkan suara',
+    volume: 'Volume',
+    accessibility: 'Aksesibilitas',
+    reduceMotion: 'Kurangi animasi',
+    theme: 'Tema',
+    theme_light: 'Terang',
+    theme_dark: 'Gelap',
+    savedNotice: 'Pengaturan tersimpan otomatis di perangkat ini.',
+  },
+  pages: {
+    hasil: 'Hasil Saya',
+    instruktur: 'Mode Instruktur',
+    tentang: 'Tentang',
+  },
+  placeholder: {
+    body: 'Bagian ini sedang dibangun.',
+    back: 'Kembali ke Beranda',
+  },
+  notFound: {
+    heading: 'Halaman tidak ditemukan',
+    body: 'Alamat "{path}" tidak dikenal.',
+  },
+  about: {
+    disclaimer:
+      'Nilai standar dalam simulator ini untuk keperluan pelatihan. Selalu rujuk edisi standar terbaru dan prosedur perusahaan.',
+  },
+  config: {
+    heading: 'Sebagian konfigurasi tidak valid. Nilai bawaan dipakai untuk bagian tersebut:',
+    fetch: '{file}: gagal dimuat.',
+    parse: '{file}: bukan JSON yang valid.',
+    type: '{file} → {key}: tipe harus {expected}.',
+    value: '{file} → {key}: nilai harus {expected}.',
+    missing: '{file} → {key}: tidak ada, nilai bawaan dipakai.',
+    unknown: '{file} → {key}: kunci tidak dikenal, diabaikan.',
+  },
+  storage: {
+    saveFailed:
+      'Data tidak dapat disimpan di perangkat ini (penyimpanan penuh atau diblokir browser).',
+  },
+} as const;
+
+type Leaves<T, Prefix extends string = ''> = {
+  [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : Leaves<T[K], `${Prefix}${K}.`>;
+}[keyof T & string];
+
+export type MessageKey = Leaves<typeof id>;
+
+/** Looks up a string and fills `{param}` placeholders. Unknown keys return the key itself. */
+export function t(key: MessageKey, params: Record<string, string | number> = {}): string {
+  let node: unknown = id;
+  for (const part of key.split('.')) {
+    node =
+      typeof node === 'object' && node !== null
+        ? (node as Record<string, unknown>)[part]
+        : undefined;
+  }
+  if (typeof node !== 'string') return key;
+  return node.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match));
+}
