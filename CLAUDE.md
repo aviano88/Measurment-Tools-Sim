@@ -60,5 +60,8 @@ scripts/size.mjs bundle budget check
   to defaults and are shown to the user.
 - localStorage goes through `app/storage.ts` (versioned, try/catch, backup on unknown data).
 - Tests sit next to the code (`foo.ts` + `foo.test.ts`). Every diagnosis rule gets a test.
+- Diagnosis rules: a tool passes `[...ownRules, ...SHARED_RULES]` to `checkMeasurement`; every
+  `messageKey` must exist in `i18n/` (guarded by `src/i18n/id.test.ts`).
+- Question generation uses only `core/rng` and exact/basic arithmetic (no `Math.log/sin/cos`).
 - No per-frame allocations in hot paths; render on demand.
 - Runtime dependency: only `three`. Ask before adding any dependency.

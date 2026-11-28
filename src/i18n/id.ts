@@ -116,6 +116,31 @@ export const id = {
     saveFailed:
       'Data tidak dapat disimpan di perangkat ini (penyimpanan penuh atau diblokir browser).',
   },
+  // Keys produced by core/check (criteria and shared diagnosis rules).
+  check: {
+    value: { pass: 'Nilai benar.', fail: 'Nilai belum tepat.' },
+    sigFigs: {
+      pass: 'Angka penting sesuai ketelitian alat.',
+      fail: 'Angka penting belum sesuai ketelitian alat. Contoh penulisan: {example}.',
+    },
+    unit: { pass: 'Satuan benar.', fail: 'Satuan harus {unit}.' },
+    uncertainty: {
+      pass: 'Penulisan ketidakpastian benar.',
+      fail: 'Penulisan ketidakpastian belum benar.',
+    },
+  },
+  diagnosis: {
+    unitMissing: 'Satuan belum ditulis. Tambahkan satuan {unit}.',
+    unitWrong: 'Satuan {given} tidak sesuai; gunakan {unit}.',
+    sigfigTooFew: 'Penulisan kurang teliti. Tulis sesuai ketelitian alat, misalnya {example}.',
+    sigfigTooMany:
+      'Terlalu banyak angka: alat ini hanya teliti sampai {resolution}. Tulis seperti {example}.',
+    uncertaintyMissing: 'Tuliskan juga ketidakpastiannya: (x₀ ± Δx) satuan.',
+    uncertaintyWrong: 'Nilai ketidakpastian belum tepat; seharusnya Δx = {expected}.',
+    uncertaintyDecimals: 'x₀ harus ditulis sampai tempat desimal yang sama dengan Δx.',
+    roundingConvention:
+      'Jawaban diterima. Anda memakai aturan pembulatan yang lain: ada aturan genap–ganjil dan aturan "5 dibulatkan ke atas".',
+  },
 } as const;
 
 type Leaves<T, Prefix extends string = ''> = {
