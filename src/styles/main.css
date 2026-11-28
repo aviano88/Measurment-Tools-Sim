@@ -715,3 +715,169 @@ button:disabled {
   box-shadow: var(--shadow);
   transform: translate(-50%, -50%);
 }
+
+/* Angka Penting module (SPEC §16) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lesson {
+  max-width: 860px;
+}
+
+.lesson h2 {
+  margin-top: 28px;
+  font-size: 1.15rem;
+}
+
+.examples li {
+  margin-bottom: 4px;
+}
+
+.lesson-list {
+  counter-reset: none;
+}
+
+.final-card {
+  display: block;
+  margin-top: 16px;
+  border-color: var(--accent);
+}
+
+.widget,
+.quiz-area {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.widget > button,
+.quiz-area > button,
+.feedback-slot > button,
+.choice-form button,
+.widget-exercise button {
+  min-height: 44px;
+  margin: 8px 8px 0 0;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.widget > .button-primary,
+.quiz-area > .button-primary,
+.feedback-slot > .button-primary,
+.choice-form .button-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+}
+
+.widget-drawing {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 8px 0 12px;
+  color: var(--text);
+}
+
+.data-table {
+  margin: 8px 0;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 6px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.digit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0;
+  font-size: 1.6rem;
+}
+
+.digit {
+  min-width: 44px;
+  min-height: 52px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.digit[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.digit-separator {
+  padding: 0 2px;
+}
+
+.calc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calc-row .field {
+  flex: 1 1 120px;
+}
+
+.calc-result {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.match-list {
+  padding-left: 20px;
+}
+
+.match-list li {
+  margin-bottom: 12px;
+}
+
+.match-list label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.target-caption {
+  font-weight: 600;
+}
+
+.ok {
+  color: var(--success);
+}
+
+.bad {
+  color: var(--error);
+}
+
+.lesson-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}

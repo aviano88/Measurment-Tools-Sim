@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dec, formatDec, toFixed } from '../decimal/dec';
 import { computeWithSigFigs, type Expr, PI } from './compute';
-import { countSigFigs, roundToSigFigs } from './sigfig';
+import { countSigFigs, roundToSigFigs, significantMask } from './sigfig';
 
 const m = (text: string, sigFigs?: number): Expr => ({
   kind: 'measured',
@@ -106,5 +106,20 @@ describe('computeWithSigFigs (SPEC §20.1)', () => {
     );
     expect(en(toFixed(quotient.unrounded, 6, 'half-even'))).toBe('3.333333');
     expect(en(quotient.rounded)).toBe('3.33');
+  });
+});
+
+describe('significantMask', () => {
+  const marked = (mantissa: string, scientific = false) =>
+    [...mantissa]
+      .filter((_, i) => significantMask(mantissa, scientific, 'not-significant')[i])
+      .join('');
+  it('marks the significant digits as written', () => {
+    expect(marked('0.0042')).toBe('42');
+    expect(marked('2.50')).toBe('250');
+    expect(marked('3500')).toBe('35');
+    expect(marked('350', true)).toBe('350');
+    expect(marked('7000.2003')).toBe('70002003');
+    expect(marked('100.0')).toBe('1000');
   });
 });

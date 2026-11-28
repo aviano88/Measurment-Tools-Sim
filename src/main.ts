@@ -38,11 +38,19 @@ const store = createStore<AppState>({
   progress: loaded.progress,
   history: loaded.history,
   examSessions: loaded.examSessions,
+  lessons: loaded.lessons,
   route: parseRoute(location.hash),
   config: null,
   saveFailed: false,
 });
-const PERSISTED = ['trainee', 'settings', 'progress', 'history', 'examSessions'] as const;
+const PERSISTED = [
+  'trainee',
+  'settings',
+  'progress',
+  'history',
+  'examSessions',
+  'lessons',
+] as const;
 
 const progressApi: ProgressApi = {
   progress: (toolId) => ({ ...DEFAULT_PROGRESS, ...store.get().progress[toolId] }),
@@ -61,6 +69,11 @@ const progressApi: ProgressApi = {
     else delete sessions[toolId];
     store.set({ examSessions: sessions });
   },
+  lessonScore: (lessonId) => store.get().lessons[lessonId] ?? null,
+  setLessonScore(lessonId, score) {
+    const { lessons } = store.get();
+    store.set({ lessons: { ...lessons, [lessonId]: Math.max(lessons[lessonId] ?? 0, score) } });
+  },
 };
 
 /** A view with resources to release (e.g. a WebGL stage) when the page changes. */
@@ -75,7 +88,7 @@ function renderContent(state: AppState): View {
   const { route } = state;
   switch (route.name) {
     case 'home':
-      return renderHome(app, state.trainee, state.progress);
+      return renderHome(app, state.trainee, state.progress, state.lessons);
     case 'tool': {
       const definition = TOOL_DEFINITIONS[route.toolId];
       if (!definition) return renderToolPlaceholder(route.toolId, route.mode);
@@ -93,8 +106,18 @@ function renderContent(state: AppState): View {
       toolView = { toolId: route.toolId, screen };
       return screen;
     }
-    case 'angka-penting':
-      return renderPlaceholder(t('angkaPenting.title'));
+    case 'angka-penting': {
+      // The module is its own lazy chunk (SPEC §3.3 budget: 40 KB).
+      const holder = document.createElement('div');
+      holder.textContent = t('app.loading');
+      void import('./learn').then(({ renderAngkaPenting }) => {
+        holder.replaceChildren(
+          renderAngkaPenting({ lessonId: route.lessonId, app, progress: progressApi }),
+        );
+        holder.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+      });
+      return holder;
+    }
     case 'pengaturan':
       return renderSettings(state.settings, (patch) =>
         store.set({ settings: { ...store.get().settings, ...patch } }),
@@ -153,6 +176,7 @@ store.subscribe((state, prev) => {
       progress: state.progress,
       history: state.history,
       examSessions: state.examSessions,
+      lessons: state.lessons,
     });
     if (saveFailed !== state.saveFailed) {
       store.set({ saveFailed }); // that nested update renders with the fresh state

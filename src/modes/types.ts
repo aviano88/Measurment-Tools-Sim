@@ -14,6 +14,9 @@ export interface ProgressApi {
   addHistory(entry: HistoryEntry): void;
   examSession(toolId: string): ExamSession | null;
   setExamSession(toolId: string, session: ExamSession | null): void;
+  /** Best mini-quiz score of an Angka Penting lesson, or null if never taken. */
+  lessonScore(lessonId: string): number | null;
+  setLessonScore(lessonId: string, score: number): void;
 }
 
 /** What every mode controller (Belajar, Latihan, Ujian) receives (SPEC §8). */

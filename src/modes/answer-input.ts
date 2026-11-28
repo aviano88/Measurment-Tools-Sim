@@ -124,10 +124,11 @@ export function createAnswerInput(options: AnswerInputOptions) {
           h('label', { for: 'answer-delta' }, [t('answer.uncertainty')]),
           delta,
         ]),
-      h('div', { class: 'field field-unit' }, [
-        h('label', { for: 'answer-unit' }, [t('answer.unit')]),
-        unit,
-      ]),
+      options.units.length > 0 &&
+        h('div', { class: 'field field-unit' }, [
+          h('label', { for: 'answer-unit' }, [t('answer.unit')]),
+          unit,
+        ]),
     ]),
     preview,
     ambiguity,

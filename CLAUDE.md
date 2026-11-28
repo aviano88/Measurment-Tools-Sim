@@ -35,7 +35,7 @@ src/tools/       types.ts = contract (ToolModule: factory, config, strings, rule
                  learn script); registry.ts lists tools; <id>/index.ts exports `toolModule`
 src/modes/       session.ts = lazy 3D runtime of a tool screen; learn / practice / exam
                  controllers, answer input, feedback, highlights
-src/learn/       Angka Penting module (lazy chunk)
+src/learn/       Angka Penting module (lazy chunk): lessons, widgets, quiz generators + runner
 src/ui/          DOM screens; build elements with ui/dom.ts `h()`/`fill()` (text only);
                  tool-screen.ts is the shell that lazy-loads modes/session.ts
 src/i18n/        id.ts shared strings (`t`, `tk` for runtime keys); id/<tool>.ts per tool,

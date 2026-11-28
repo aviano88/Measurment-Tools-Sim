@@ -93,6 +93,7 @@ describe('progress, history and exam sessions', () => {
         'jangka-sorong': { toolId: 'jangka-sorong', seed: 9, questionCount: 10, records: [record] },
         broken: { questionCount: 0 },
       },
+      lessons: { l1: 80, l2: 'x', l3: 140 },
     });
     const data = loadData(memoryStorage({ [STORAGE_KEY]: raw }));
 
@@ -103,6 +104,7 @@ describe('progress, history and exam sessions', () => {
     expect(data.history[0]!.questions[0]!.diagnoses).toEqual(['ok']);
     expect(Object.keys(data.examSessions)).toEqual(['jangka-sorong']);
     expect(data.examSessions['jangka-sorong']!.records).toHaveLength(1);
+    expect(data.lessons).toEqual({ l1: 80 });
   });
 
   it('data saved before progress existed still loads', () => {
@@ -111,6 +113,7 @@ describe('progress, history and exam sessions', () => {
       progress: {},
       history: [],
       examSessions: {},
+      lessons: {},
     });
   });
 });

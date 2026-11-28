@@ -147,3 +147,14 @@ export function parseExamSessions(value: unknown): Record<string, ExamSession> {
   }
   return sessions;
 }
+
+/** Best mini-quiz score (0..100) per Angka Penting lesson id. */
+export function parseLessons(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        typeof entry[1] === 'number' && entry[1] >= 0 && entry[1] <= 100,
+    ),
+  );
+}

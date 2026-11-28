@@ -2,20 +2,20 @@
 
 Status per phase (SPEC §21). Legenda: ✅ selesai · 🔄 sedang dikerjakan · ⬜ belum.
 
-| Phase | Isi                                                                     | Status               |
-| ----- | ----------------------------------------------------------------------- | -------------------- |
-| 0     | Setup proyek, tooling, layer rules, config, i18n, router, store, shell  | ✅                   |
-| 1     | Core: Dec, parser, angka penting, ketidakpastian, engine skala, checker | ✅                   |
-| 2     | Fondasi scene 3D                                                        | ✅                   |
-| 3     | Jangka sorong + controller mode + panel feedback (**review**)           | ✅ (menunggu review) |
-| 4     | Modul Angka Penting (L1–L9 + kuis akhir)                                | ⬜                   |
-| 5     | Mikrometer                                                              | ⬜                   |
-| 6     | Busur & bevel protractor                                                | ⬜                   |
-| 7     | Multimeter                                                              | ⬜                   |
-| 8     | Tang ampere                                                             | ⬜                   |
-| 9     | Pressure gauge + kalibrasi                                              | ⬜                   |
-| 10    | Megger + prosedur K3                                                    | ⬜                   |
-| 11    | Hasil, instruktur, kode ujian, export, offline, docs, final pass        | ⬜                   |
+| Phase | Isi                                                                     | Status |
+| ----- | ----------------------------------------------------------------------- | ------ |
+| 0     | Setup proyek, tooling, layer rules, config, i18n, router, store, shell  | ✅     |
+| 1     | Core: Dec, parser, angka penting, ketidakpastian, engine skala, checker | ✅     |
+| 2     | Fondasi scene 3D                                                        | ✅     |
+| 3     | Jangka sorong + controller mode + panel feedback (**review**)           | ✅     |
+| 4     | Modul Angka Penting (L1–L9 + kuis akhir)                                | ✅     |
+| 5     | Mikrometer                                                              | ⬜     |
+| 6     | Busur & bevel protractor                                                | ⬜     |
+| 7     | Multimeter                                                              | ⬜     |
+| 8     | Tang ampere                                                             | ⬜     |
+| 9     | Pressure gauge + kalibrasi                                              | ⬜     |
+| 10    | Megger + prosedur K3                                                    | ⬜     |
+| 11    | Hasil, instruktur, kode ujian, export, offline, docs, final pass        | ⬜     |
 
 ## Phase 0 — checklist
 
@@ -90,17 +90,32 @@ Ukuran (gzip): initial (shell + three + scene + mode) 177,3 KB / 250 KB · jangk
 
 Diuji di Chrome (lebar 902 px): seluruh 11 langkah Belajar, soal terbimbing, Latihan (petunjuk, input ambigu), Ujian (mulai, keluar-masuk lalu lanjut, lewati, hasil, riwayat), ganti varian, uji memori 20× (geometri 20 → 20, tekstur 7 → 7), keluar-masuk 10× tanpa kebocoran.
 
+## Phase 4 — checklist
+
+- [x] Modul `src/learn/` sebagai chunk lazy sendiri; route `#/angka-penting`, `#/angka-penting/l1` … `l9`, `#/angka-penting/kuis-akhir`
+- [x] Materi L1–L9 dalam Bahasa Indonesia (§16), termasuk tabel NST tujuh alat (L1) dan catatan aturan pembulatan yang dipilih instruktur (L5)
+- [x] Widget: L1 Tentukan NST (potongan mistar/nonius/dial SVG), L2 menyusun (x₀ ± Δx), L3 ukur 5× + x̄ dan Δx, L4 ketuk angka penting, L5 permainan pembulatan, L6 kalkulator angka penting, L7 diagram sasaran + klasifikasi data, L8 jenis kesalahan, L9 memilih alat
+- [x] Kuis mini 5 soal per pelajaran (seed, tanpa soal kembar), skor terbaik disimpan; kuis akhir 20 soal (setiap pelajaran ≥ 2 soal), pembahasan di akhir, tersimpan di riwayat
+- [x] Link "Kenapa jawaban saya salah?" dari feedback alat menuju pelajaran yang relevan
+- [x] Progres modul di kartu beranda
+- [x] Tes: setiap soal hasil generator (200 seed × 9 pelajaran) menerima jawaban benarnya sendiri; semua key teks ada
+
+Ukuran (gzip): initial 178,8 KB / 250 KB · Angka Penting 15,1 KB / 40 KB · jangka-sorong 12,3 KB / 60 KB · total 207,2 KB / 700 KB.
+
+Diuji di Chrome: indeks, L1 (dial, jawaban salah + pembahasan, kuis mini sampai skor tersimpan), L4 (ketuk digit), L6 (vektor §20.1: 7,8; 13,6; 5,8; eksak), L7 (slider + data), L8, L9, kuis akhir 20 soal sampai riwayat dan kartu beranda.
+
 ## Catatan
 
 - Pengaturan kualitas, suara, kurangi animasi, dan kaca pembesar dipakai saat layar 3D dibuka.
 
 ## Known issues / belum dikerjakan
 
-- **Perlu keputusan:** Δx bacaan tunggal analog ditulis apa adanya (½ × 0,05 = 0,025 mm, tidak dibulatkan ke 1 AP), sesuai contoh parser §20.1 `(23,450 ± 0,025) mm`; §7.8 menyebut Δx dibulatkan ke 1 AP.
+- Teks materi L1–L9 perlu ditinjau instruktur; sumber teks untuk `docs/CONTENT.md` dibuat di Phase 11.
+
 - **Perlu keputusan:** kriteria prosedur (cek titik nol di ujian) membuat jawaban salah tetapi tidak mengurangi skor.
 - **Perlu dicek instruktur:** tebal dinding pipa (Sch 40/STD) di `jangka-sorong.json` adalah nilai tambahan, belum ada di SPEC.
 - Skala inci (opsional, default mati) belum digambar; `inchScale` di config diabaikan dulu.
-- Soal pengukuran berulang menampilkan 5 hasil sebagai teks, belum diukur 5× di 3D.
+- Soal pengukuran berulang jangka sorong menampilkan 5 hasil sebagai teks; di L3 trainee "mengukur" 5× lewat tombol, belum di model 3D.
 - Batang kedalaman tidak terlihat di dalam lubang; kontak ditandai bunyi dan bacaan.
 - Tata letak tablet masih ditumpuk (kanvas, soal, langkah); laci/bottom sheet §18.1 belum dibuat.
 - Kode ujian, kode verifikasi, dan halaman Hasil Saya: Phase 11.

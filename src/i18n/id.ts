@@ -3,6 +3,7 @@
 export const id = {
   app: {
     skipToContent: 'Lewati ke konten',
+    loading: 'Memuat…',
   },
   nav: {
     label: 'Navigasi utama',
@@ -60,6 +61,8 @@ export const id = {
     learnDone: 'Belajar ✓',
     practice: 'Latihan: {answered} soal, {percent}% benar',
     exam: 'Ujian: lulus {passed} dari {taken}, skor terbaik {best}',
+    lessons: 'Pelajaran: {done} dari {total} kuis dikerjakan',
+    finalQuiz: 'Kuis akhir: skor terbaik {best}',
   },
   firstLaunch: {
     heading: 'Selamat datang',

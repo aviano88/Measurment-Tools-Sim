@@ -3,6 +3,7 @@ import {
   type HistoryEntry,
   parseExamSessions,
   parseHistory,
+  parseLessons,
   parseProgress,
   type ToolProgress,
 } from './records';
@@ -40,6 +41,8 @@ export interface StoredData {
   history: HistoryEntry[];
   /** Exams in progress, per tool id. */
   examSessions: Record<string, ExamSession>;
+  /** Best mini-quiz score per Angka Penting lesson. */
+  lessons: Record<string, number>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -71,6 +74,7 @@ export const defaultData = (): StoredData => ({
   progress: {},
   history: [],
   examSessions: {},
+  lessons: {},
 });
 
 /**
@@ -126,6 +130,7 @@ function parseData(raw: string): StoredData | null {
     progress: parseProgress(record.progress),
     history: parseHistory(record.history),
     examSessions: parseExamSessions(record.examSessions),
+    lessons: parseLessons(record.lessons),
   };
 }
 

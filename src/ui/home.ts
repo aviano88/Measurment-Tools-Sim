@@ -26,20 +26,31 @@ function progressText(progress: ToolProgress | undefined): string {
   return parts.length ? parts.join(' · ') : t('home.notStarted');
 }
 
-function card(href: string, title: string, summary: string, progress?: ToolProgress): Node {
+function card(href: string, title: string, summary: string, status: string): Node {
   return h('li', {}, [
     h('a', { class: 'card', href }, [
       h('h3', {}, [title]),
       h('p', {}, [summary]),
-      h('p', { class: 'card-status' }, [progressText(progress)]),
+      h('p', { class: 'card-status' }, [status]),
     ]),
   ]);
+}
+
+const LESSON_COUNT = 9;
+
+/** Angka Penting card: lessons with a quiz taken, plus the final quiz. */
+function lessonsText(lessons: Record<string, number>, final: ToolProgress | undefined): string {
+  const done = Object.keys(lessons).length;
+  const parts = done ? [t('home.lessons', { done, total: LESSON_COUNT })] : [];
+  if (final?.examsTaken) parts.push(t('home.finalQuiz', { best: final.bestExamScore }));
+  return parts.join(' · ') || t('home.notStarted');
 }
 
 export function renderHome(
   app: AppConfig,
   trainee: Trainee,
   progress: Record<string, ToolProgress>,
+  lessons: Record<string, number>,
 ): Node {
   const cards = [
     ...TOOL_IDS.map((toolId) =>
@@ -47,14 +58,14 @@ export function renderHome(
         `#/alat/${toolId}`,
         t(`tools.${toolId}.title`),
         t(`tools.${toolId}.summary`),
-        progress[toolId],
+        progressText(progress[toolId]),
       ),
     ),
     card(
       '#/angka-penting',
       t('angkaPenting.title'),
       t('angkaPenting.summary'),
-      progress['angka-penting'],
+      lessonsText(lessons, progress['angka-penting']),
     ),
   ];
   return h('section', { class: 'page' }, [

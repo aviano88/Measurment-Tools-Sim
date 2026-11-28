@@ -60,3 +60,25 @@ export const decimalsForSigFigs = (a: Dec, n: number): number => n - 1 - leading
 /** Significant figures left when `a` is kept to `decimals` places (at least 1). */
 export const sigFigsForDecimals = (a: Dec, decimals: number): number =>
   a.int === 0n ? 1 : Math.max(1, decimals + 1 + leadingExponent(a));
+
+/**
+ * Which characters of `mantissa` are significant digits, for highlighting (L4 widget).
+ * Significant digits are contiguous from the first non-zero digit; `count` follows the rules.
+ */
+export function significantMask(
+  mantissa: string,
+  scientific: boolean,
+  rule: TrailingZerosRule,
+): boolean[] {
+  const { count } = countSigFigs(mantissa, scientific, rule);
+  const mask = [...mantissa].map(() => false);
+  const first = [...mantissa].findIndex((ch) => ch >= '1' && ch <= '9');
+  if (first < 0) return mask;
+  let left = count;
+  for (let i = first; i < mantissa.length && left > 0; i++) {
+    if (mantissa[i] === '.') continue;
+    mask[i] = true;
+    left--;
+  }
+  return mask;
+}
