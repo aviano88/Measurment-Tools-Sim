@@ -30,11 +30,13 @@ Never silently drop or reinterpret a requirement; propose and ask.
 src/main.ts      boot: storage → store → hash router → render; loads config
 src/app/         router (pure parseRoute), store, config loader, validate, storage
 src/core/        PURE logic (decimal, sigfig, scales, check, rng, questions, …)
-src/scene/       three.js infrastructure (Phase 2)
-src/tools/<id>/  one folder per tool, lazy-loaded via its index.ts (Phase 3+)
+src/scene/       three.js infrastructure; stage.ts composes it and runs the on-demand loop
+src/tools/       types.ts = tool contract (SPEC §5.1); <id>/index.ts exports `factory`,
+                 lazy-loaded; tools/demo backs the hidden #/demo route
 src/modes/       learn / practice / exam controllers
 src/learn/       Angka Penting module (lazy chunk)
-src/ui/          DOM screens; build elements with ui/dom.ts `h()` (text only, no innerHTML)
+src/ui/          DOM screens; build elements with ui/dom.ts `h()` (text only, no innerHTML);
+                 tool-screen.ts loads scene + tool lazily and disposes them on route change
 src/i18n/id.ts   ALL user-facing strings; use `t('key', params)`
 public/config/   app.json, standards.json, tools/<id>.json (editable without rebuild)
 scripts/size.mjs bundle budget check
@@ -63,5 +65,8 @@ scripts/size.mjs bundle budget check
 - Diagnosis rules: a tool passes `[...ownRules, ...SHARED_RULES]` to `checkMeasurement`; every
   `messageKey` must exist in `i18n/` (guarded by `src/i18n/id.test.ts`).
 - Question generation uses only `core/rng` and exact/basic arithmetic (no `Math.log/sin/cos`).
-- No per-frame allocations in hot paths; render on demand.
+- No per-frame allocations in hot paths; render on demand (`ctx.requestRender()`; `update()`
+  returns true only while animating). Tools add to `ctx.scene`, take materials from
+  `ctx.materials`, and free everything in `dispose()` (`scene/dispose.ts`).
+- Debug: `?debug=1` shows fps/draw calls/memory and a 20× remount memory test.
 - Runtime dependency: only `three`. Ask before adding any dependency.

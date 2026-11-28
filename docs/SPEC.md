@@ -1013,7 +1013,7 @@ All content in Bahasa Indonesia (source text in `docs/CONTENT.md`, strings in `i
 
 ### L4 — Aturan angka penting
 Rules from §7.7 with examples:
-- 14,256 → 5 AP; 7000,2003 → 9 AP; 2,50 → 3 AP; 0,0042 → 2 AP; 3500 → 2 AP (konvensi buku Indonesia; tulis 3,50 × 10³ untuk 3 AP); 2,30 × 10⁻⁴ → 3 AP; 100,0 → 4 AP.
+- 14,256 → 5 AP; 7000,2003 → 8 AP; 2,50 → 3 AP; 0,0042 → 2 AP; 3500 → 2 AP (konvensi buku Indonesia; tulis 3,50 × 10³ untuk 3 AP); 2,30 × 10⁻⁴ → 3 AP; 100,0 → 4 AP.
 - Bilangan eksak (hasil membilang, konstanta pasti) tidak membatasi AP.
 - Widget: "Hitung angka penting" — random numbers including edge cases; the trainee taps the significant digits (they highlight) and enters the count.
 
@@ -1175,7 +1175,7 @@ Scales:
 - Dial: 0–10 bar, 270° sweep: angle(5 bar) = start + 135°; apparent reading with the camera 30° off-normal and h = 3,5 mm differs from true by the expected geometric amount.
 
 Significant figures & rounding:
-- Count: "0,0042" → 2; "2,50" → 3; "3500" → 2 (default convention); "3,50e3" → 3; "7000,2003" → 9; "100,0" → 4; "14,256" → 5.
+- Count: "0,0042" → 2; "2,50" → 3; "3500" → 2 (default convention); "3,50e3" → 3; "7000,2003" → 8; "100,0" → 4; "14,256" → 5.
 - Half-even: 7,85 → 7,8; 7,75 → 7,8; 2,45 → 2,4; 2,451 → 2,5. Half-up: 7,85 → 7,9; 2,45 → 2,5.
 - Operations: 12,3 + 1,25 → 13,6; 2,5 × 3,14 → 7,8 (half-even) / 7,9 (half-up); (2,4)² → 5,8.
 

@@ -6,7 +6,7 @@ Status per phase (SPEC §21). Legenda: ✅ selesai · 🔄 sedang dikerjakan · 
 | ----- | ----------------------------------------------------------------------- | ------ |
 | 0     | Setup proyek, tooling, layer rules, config, i18n, router, store, shell  | ✅     |
 | 1     | Core: Dec, parser, angka penting, ketidakpastian, engine skala, checker | ✅     |
-| 2     | Fondasi scene 3D                                                        | ⬜     |
+| 2     | Fondasi scene 3D                                                        | ✅     |
 | 3     | Jangka sorong + controller mode + panel feedback (**review**)           | ⬜     |
 | 4     | Modul Angka Penting (L1–L9 + kuis akhir)                                | ⬜     |
 | 5     | Mikrometer                                                              | ⬜     |
@@ -51,14 +51,35 @@ Vektor §20.1 yang **belum** di Phase 1 karena modulnya dibuat di phase alat: li
 (4–20 mA, imbalance, autorange, solver rangkaian, fasor tang ampere → Phase 7–8), insulation
 (→ Phase 10), kalibrasi (→ Phase 9), dan aturan diagnosis per alat (→ phase masing-masing).
 
+## Phase 2 — checklist
+
+- [x] `scene/stage.ts`: renderer (ACES, sRGB, shadow PCF), RoomEnvironment + PMREM, lampu kunci + hemisphere, meja ESD, loop render on-demand, resize, pemulihan context WebGL hilang, overlay debug (`?debug=1`)
+- [x] `materials.ts` (semua material §6.4 + normal map knurl prosedural + varian hover), `dispose.ts`
+- [x] `scale-lines.ts`: garis instanced (bidang datar, busur dial, silinder) dari posisi `core/scales`
+- [x] `glyph-atlas.ts`: atlas 64 karakter (⎓ digambar sebagai vektor), teks digabung jadi satu geometri per grup
+- [x] `lcd.ts`: 7-segmen + titik desimal + minus, annunciator, bargraph
+- [x] `camera-rig.ts`: fov 32°, near 1 / far 20000, OrbitControls teredam, preset beranimasi 600 ms (instan saat kurangi animasi)
+- [x] `interaction.ts`: drag sumbu, rotasi, drag-and-snap bidang; hover (kursor, tint, tooltip); roda = halus, Shift = kasar; panah (+Shift/Ctrl); OrbitControls mati saat drag
+- [x] `loupe.ts`: render target, perbesaran 4×/8×, pojok atau ikut penunjuk, tegak lurus atau ikut kamera
+- [x] `sound.ts`: semua bunyi sintetis §6.12, mute + volume
+- [x] `quality.ts`: tier rendah/sedang/tinggi + deteksi otomatis 2 detik
+- [x] Layar tool (`ui/tool-screen.ts`): kanvas, toolbar preset/loupe/reset, panel bagian aktif dengan − / + (tahan = ulang), tombol L, cek WebGL2
+- [x] Demo `#/demo` (`tools/demo`): skala nonius js-005, slider, LCD, kenop berdetent, pengunci
+- [x] Diuji di Chrome: render, drag, keyboard, −/+, loupe, kunci, kenop, uji memori 20× (geometri 20 → 19, tekstur 8 → 8), keluar-masuk 18× tanpa kebocoran context
+
+Ukuran (gzip): initial termasuk three + scene 156,2 KB / 250 KB · demo 3,2 KB / 60 KB · total 160,7 KB / 700 KB.
+
 ## Catatan
 
-- `three@0.187.0` sudah terpasang dan di-pin, tetapi belum di-import (mulai Phase 2).
-- Pengaturan kualitas, suara, dan kurangi animasi baru disimpan; efeknya diterapkan mulai Phase 2.
+- Halaman `#/demo` hanya untuk uji fondasi 3D; tidak ditautkan dari menu. Bisa dihapus setelah Phase 3.
+- Pengaturan kualitas, suara, kurangi animasi, dan kaca pembesar dipakai saat layar 3D dibuka.
 
 ## Known issues / belum dikerjakan
 
-- **SPEC §16 L4 dan §20.1: `7000,2003` ditulis 9 AP, padahal angkanya 8 digit (8 AP).** Tes memakai 8; teks pelajaran L4 menunggu keputusan pemilik proyek.
+- Bunyi (WebAudio) dan sentuhan di tablet Android sungguhan belum diuji oleh Claude — perlu dicek manual.
+- Deteksi kualitas otomatis mengukur fps 2 detik; jika tab tidak terlihat, hasilnya diabaikan dan diulang di kunjungan berikutnya.
+- Kabel uji (`leads.ts`) dan label kanvas statis (nameplate) dibuat saat pertama dipakai (Phase 7 / Phase 3).
+
 - Pengecekan jawaban pilihan (`choice`) dan soal prosedur penuh belum ada — dibuat saat soal jenis itu pertama dipakai.
 
 - Override config dari instruktur (SPEC §5.4) belum digabung — Phase 11.

@@ -3,7 +3,8 @@ import { isToolId, type ToolId } from '../core/tool-ids';
 export const TOOL_MODES = ['belajar', 'latihan', 'ujian'] as const;
 export type ToolMode = (typeof TOOL_MODES)[number];
 
-const PAGES = ['hasil', 'pengaturan', 'instruktur', 'tentang'] as const;
+// 'demo' is the Phase 2 scene-foundation demo; not linked from the UI (docs/DECISIONS.md).
+const PAGES = ['hasil', 'pengaturan', 'instruktur', 'tentang', 'demo'] as const;
 type Page = (typeof PAGES)[number];
 
 export type Route =

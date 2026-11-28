@@ -13,10 +13,14 @@ export interface Trainee {
 
 export interface Settings {
   quality: 'auto' | 'low' | 'medium' | 'high';
+  /** Result of the automatic frame-rate sample ('' = not sampled yet). */
+  detectedQuality: '' | 'low' | 'medium' | 'high';
   soundOn: boolean;
   volume: number;
   reduceMotion: boolean;
   theme: 'light' | 'dark';
+  loupePlacement: 'corner' | 'pointer';
+  loupeView: 'perpendicular' | 'camera';
 }
 
 export interface StoredData {
@@ -27,16 +31,22 @@ export interface StoredData {
 
 export const DEFAULT_SETTINGS: Settings = {
   quality: 'auto',
+  detectedQuality: '',
   soundOn: true,
   volume: 0.3,
   reduceMotion: false,
   theme: 'light',
+  loupePlacement: 'corner',
+  loupeView: 'perpendicular',
 };
 
 const SETTINGS_RULES = {
   quality: oneOf('auto', 'low', 'medium', 'high'),
+  detectedQuality: oneOf('', 'low', 'medium', 'high'),
   volume: range(0, 1),
   theme: oneOf('light', 'dark'),
+  loupePlacement: oneOf('corner', 'pointer'),
+  loupeView: oneOf('perpendicular', 'camera'),
 };
 
 type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;

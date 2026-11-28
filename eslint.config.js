@@ -64,7 +64,17 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/tools/**/*.ts'],
+    // Shared tool contract (tools/types.ts, later the registry).
+    files: ['src/tools/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [layer(['modes', 'learn', 'ui'], 'tools/ may import only core/ and scene/.')] },
+      ],
+    },
+  },
+  {
+    files: ['src/tools/*/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -72,6 +82,7 @@ export default defineConfig([
           patterns: [
             layer(['modes', 'learn', 'ui'], 'tools/ may import only core/ and scene/.'),
             {
+              // From tools/<a>/file.ts, "../<b>/x" reaches into another tool.
               regex: '^\\.\\./[^./][^/]*/(?!index$)',
               message: 'Import another tool only through its index.ts, never its internals.',
             },

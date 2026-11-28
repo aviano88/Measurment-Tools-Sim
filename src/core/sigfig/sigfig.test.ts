@@ -16,7 +16,6 @@ describe('countSigFigs', () => {
     const count = (mantissa: string, scientific = false) =>
       countSigFigs(mantissa, scientific, 'not-significant').count;
     expect(count('14.256')).toBe(5);
-    // SPEC §16 L4 / §20.1 say 9; the number has 8 digits, all significant. Flagged in PROGRESS.md.
     expect(count('7000.2003')).toBe(8);
     expect(count('2.50')).toBe(3);
     expect(count('0.0042')).toBe(2);

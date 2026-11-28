@@ -4,6 +4,8 @@ import { h } from './dom';
 
 const QUALITIES: Settings['quality'][] = ['auto', 'low', 'medium', 'high'];
 const THEMES: Settings['theme'][] = ['light', 'dark'];
+const PLACEMENTS: Settings['loupePlacement'][] = ['corner', 'pointer'];
+const VIEWS: Settings['loupeView'][] = ['perpendicular', 'camera'];
 
 function radioGroup<V extends string>(
   name: string,
@@ -54,7 +56,9 @@ export function renderSettings(settings: Settings, onChange: (patch: Partial<Set
         settings.quality,
         (value) => t(`settings.quality_${value}`),
         (quality) => onChange({ quality }),
-        t('settings.qualityHint'),
+        settings.detectedQuality
+          ? `${t('settings.qualityHint')} ${t('settings.detected', { tier: t(`settings.tier_${settings.detectedQuality}`) })}`
+          : t('settings.qualityHint'),
       ),
       h('fieldset', {}, [
         h('legend', {}, [t('settings.sound')]),
@@ -66,6 +70,25 @@ export function renderSettings(settings: Settings, onChange: (patch: Partial<Set
         h('legend', {}, [t('settings.accessibility')]),
         checkbox(t('settings.reduceMotion'), settings.reduceMotion, (reduceMotion) =>
           onChange({ reduceMotion }),
+        ),
+      ]),
+      h('fieldset', {}, [
+        h('legend', {}, [t('settings.loupe')]),
+        radioGroup(
+          'loupePlacement',
+          t('settings.loupePlacement'),
+          PLACEMENTS,
+          settings.loupePlacement,
+          (value) => t(`settings.loupePlacement_${value}`),
+          (loupePlacement) => onChange({ loupePlacement }),
+        ),
+        radioGroup(
+          'loupeView',
+          t('settings.loupeView'),
+          VIEWS,
+          settings.loupeView,
+          (value) => t(`settings.loupeView_${value}`),
+          (loupeView) => onChange({ loupeView }),
         ),
       ]),
       radioGroup(

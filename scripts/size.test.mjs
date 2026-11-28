@@ -41,3 +41,34 @@ describe('evaluate', () => {
     expect(byName.total.bytes).toBe(6500 + BUDGETS.tool + 1 + 100);
   });
 });
+
+describe('evaluate with a lazy scene chunk', () => {
+  it('counts the three.js/scene chunk in the initial budget, not in each tool', () => {
+    const lazy = {
+      'index.html': { file: 'assets/index.js', src: 'index.html', isEntry: true },
+      'src/scene/stage.ts': {
+        file: 'assets/stage.js',
+        src: 'src/scene/stage.ts',
+        isDynamicEntry: true,
+        imports: ['_three.js'],
+      },
+      '_three.js': { file: 'assets/three.js' },
+      'src/tools/demo/index.ts': {
+        file: 'assets/demo.js',
+        src: 'src/tools/demo/index.ts',
+        isDynamicEntry: true,
+        imports: ['_three.js'],
+      },
+    };
+    const gzip = {
+      'index.html': 1,
+      'assets/index.js': 10,
+      'assets/stage.js': 100,
+      'assets/three.js': 1000,
+      'assets/demo.js': 7,
+    };
+    const byName = Object.fromEntries(evaluate(lazy, gzip).map((g) => [g.name, g]));
+    expect(byName.initial.bytes).toBe(1111);
+    expect(byName['tool:demo'].bytes).toBe(7);
+  });
+});

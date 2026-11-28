@@ -24,14 +24,16 @@ export function evaluate(manifest, gzipBytes) {
   };
   const sum = (files) => [...files].reduce((total, file) => total + (gzipBytes[file] ?? 0), 0);
 
+  // Initial load = HTML + entry + its static imports + the lazily loaded three.js/scene chunk,
+  // which every tool needs (SPEC §3.3, docs/DECISIONS.md).
   const initial = new Set(['index.html']);
   for (const chunk of Object.values(manifest)) {
-    if (chunk.isEntry) closure(chunk, initial);
+    if (chunk.isEntry || (chunk.isDynamicEntry && chunk.src?.startsWith('src/scene/'))) {
+      closure(chunk, initial);
+    }
   }
 
   const groups = [{ name: 'initial', bytes: sum(initial), budget: BUDGETS.initial }];
-  // ponytail: a lazy chunk shared by all tools (three + scene, Phase 2) is counted inside each
-  // tool here; move it into 'initial' once it exists (docs/DECISIONS.md).
   for (const chunk of Object.values(manifest)) {
     if (!chunk.isDynamicEntry || !chunk.src) continue;
     const own = [...closure(chunk)].filter((file) => !initial.has(file));
